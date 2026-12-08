@@ -3,9 +3,9 @@
 [![code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4.svg?style=flat-square)](https://github.com/prettier/prettier)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
-Server and client to send text from a device and paste it in another. Intended to be used with [Whisper for Android](https://f-droid.org/es/packages/org.woheller69.whisper)
+Server and client to send text from a device and paste it in another. Intended to be used with [Whisper for Android](https://f-droid.org/es/packages/org.woheller69.whisper).
 
-Made with [Toga](https://github.com/beeware/toga) and [Briefcase](https://github.com/beeware/briefcase)
+Made with [Toga](https://github.com/beeware/toga) and [Briefcase](https://github.com/beeware/briefcase).
 
 ![alt text](server.png)
 ![alt text](client.png)

@@ -33,6 +33,7 @@ _paste_lock = threading.Lock()
 def paste_text(text):
     """Copy text to the clipboard, paste it, then restore the clipboard."""
     with _paste_lock:
+        # pyperclip only handles text, a copied image or file is not restored
         previous = pyperclip.paste()
         pyperclip.copy(text)
         time.sleep(0.2)  # Give the clipboard time to update
@@ -45,6 +46,8 @@ def make_handler(directory, token, on_text):
     """Build a request handler that serves `directory` and accepts
     authenticated POSTs, passing the received text to `on_text`."""
 
+    # GET is inherited and needs no token: only POST, which types into this
+    # machine, is authenticated. Keep secrets out of `directory`
     class Handler(SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=str(directory), **kwargs)
@@ -54,6 +57,7 @@ def make_handler(directory, token, on_text):
             # own URL so it needs zero client code. Header if that ever changes
             query = parse_qs(urlparse(self.path).query)
             received_token = query.get("token", [""])[0]
+            # Constant-time comparison, so timing does not leak the token
             if not hmac.compare_digest(received_token, token):
                 self.send_error(403, "Invalid token")
                 return
@@ -95,6 +99,7 @@ class Dictate(toga.App):
 
         self.host = self.get_local_ip()
         self.port = 4443
+        # New token on every launch, so old QR codes stop working
         self.token = secrets.token_urlsafe(16)
         url = f"https://{self.host}:{self.port}/?token={self.token}"
 
@@ -105,6 +110,7 @@ class Dictate(toga.App):
 
         qr_image = toga.Image(qr_code)
 
+        # The label omits the token on purpose, only the QR code carries it
         self.url_label = toga.Label(
             f"https://{self.host}:{self.port}",
             style=Pack(flex=1, margin_top=13, margin_left=10),
@@ -128,6 +134,7 @@ class Dictate(toga.App):
         self.start_app()
 
     def start_app(self):
+        # serve_forever() blocks, so keep it off the UI thread
         threading.Thread(target=self.init_server, daemon=True).start()
 
     def init_server(self):
@@ -137,6 +144,7 @@ class Dictate(toga.App):
 
         handler = make_handler(serve, self.token, paste_text)
 
+        # Kept outside www/ so the private key is never served
         cert_file = pathlib.Path(__file__).parent / "cert.pem"
         key_file = pathlib.Path(__file__).parent / "key.pem"
 
@@ -164,6 +172,7 @@ class Dictate(toga.App):
             self.httpd.shutdown()
             self.exit()
         except AttributeError:
+            # self.httpd is missing when the server failed to start
             self.exit()
 
     def get_local_ip(self):

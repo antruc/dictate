@@ -3,8 +3,11 @@ import { parse } from 'node-html-parser'
 import * as esbuild from 'esbuild'
 import open from 'open'
 
+// `npm run dev` passes "development", anything else is a production build
 process.env.NODE_ENV = process.argv[2]
 
+// Copies public/ to outdir and injects the bundle tags into index.html.
+// `outfile` is the bundle suffix ('' or '.min') and must match esbuild's output
 async function copyAndWrite(outdir, outfile) {
   await fs.emptyDir(outdir)
   await fs.copy('public', outdir)
@@ -30,7 +33,7 @@ async function copyAndWrite(outdir, outfile) {
 }
 
 if (process.env.NODE_ENV === 'development') {
-  copyAndWrite('www', '')
+  await copyAndWrite('www', '')
 
   let ctx = await esbuild.context({
     entryPoints: ['src/app.js'],
@@ -50,7 +53,7 @@ if (process.env.NODE_ENV === 'development') {
 
   await open('http://localhost:8000')
 } else {
-  copyAndWrite('../server/dictate/www', '.min')
+  await copyAndWrite('../server/dictate/www', '.min')
 
   await esbuild.build({
     entryPoints: ['src/app.js'],

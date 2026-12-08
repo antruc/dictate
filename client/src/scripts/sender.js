@@ -1,6 +1,7 @@
 const sender = {
   async sendText() {
     const textArea = document.querySelector('#textarea')
+    // The page URL carries the ?token= from the QR code, which the server checks
     const url = window.location.href
 
     // Only proceed if there is text in the textarea
@@ -24,10 +25,13 @@ const sender = {
       }
     }
   },
+  // Handlers are passed unbound to addEventListener, so they use `sender`, not `this`
   buttonSend(event) {
     const matchButton = event.target.matches('#send')
     if (matchButton) sender.sendText()
   },
+  // Meant for voice keyboards, which insert a whole phrase in one input event.
+  // Typing by hand fires it on every keystroke
   autoSend(event) {
     const matchText = event.target.matches('#textarea')
     const checkbox = document.querySelector('#checkbox1')
@@ -36,6 +40,7 @@ const sender = {
       if (checkbox.checked) sender.sendText()
     }
   },
+  // Toggles the send button, which is only needed when auto-send is off
   enableButton(event) {
     const matchCheckbox = event.target.matches('#checkbox1')
     const is_disabled = document.querySelector('#send').getAttribute('disabled')

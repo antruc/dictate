@@ -4,11 +4,13 @@ from http.server import ThreadingHTTPServer
 
 from dictate.app import MAX_CONTENT_LENGTH, make_handler
 
+
 def test_server(tmp_path):
     received = []
     httpd = ThreadingHTTPServer(
         # Port 0 lets the OS pick a free port
-        ("127.0.0.1", 0), make_handler(tmp_path, "tok", received.append)
+        ("127.0.0.1", 0),
+        make_handler(tmp_path, "tok", received.append),
     )
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     port = httpd.server_address[1]
